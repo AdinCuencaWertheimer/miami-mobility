@@ -1,8 +1,6 @@
 # Miami Mobility
 
-**When would leaving earlier or later shorten a drive in Miami?** Open [Miami Mobility.html](Miami%20Mobility.html) in a browser. The standalone planner works offline. Select central Miami or the metro area, weekday, departure hour, trip length and flexibility. The highlight minimizes modeled drive time, not arrival time.
-
-![Planner](research/preview.png)
+**When would leaving earlier or later shorten a drive in Miami?** Open [Miami Mobility.html](Miami%20Mobility.html) in a browser.
 
 [Research findings](research/findings.md) · [Monthly predictions](research/backtest.csv) · [Area profiles](data/profiles.json)
 
