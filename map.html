@@ -1,0 +1,17 @@
+<section class="card" id="roads">
+<div class="row"><h2>Miami-Dade bottlenecks</h2><small>Countywide · selected corridors</small></div>
+<p>Explore the ten Miami-Dade sites in the SIS inventory. Select a number or a road segment.</p>
+<style>
+#roadmap{width:100%;display:block;background:#0d333b;border-radius:16px;max-height:570px}
+#roadmap g{cursor:pointer}#roadmap g:focus circle,#roadmap g:hover circle{stroke:#fff;stroke-width:3px}
+#roads .grid{align-items:start}#stats{padding:16px;background:#eff4ee;border-radius:14px;margin:12px 0}
+#rank{width:100%;font-size:14px}#stats strong{font-size:24px}#stats p{margin-bottom:8px}
+#rainbars{display:flex;align-items:end;gap:4px;height:110px}#rainbars button{flex:1;min-width:0;padding:0;border:none;background:#248783;border-radius:4px}
+</style>
+<div class="grid"><svg id="roadmap" viewBox="0 0 510 525" aria-label="Miami-Dade road network with ten numbered bottlenecks"></svg>
+<div><label>Inventory rank<select id="rank"></select></label><div id="stats" aria-live="polite"></div>
+<p class="muted">Thicker roads carry more daily traffic in FDOT’s 2025 estimates. Coral marks the selected segment. North is up. The map shows the urban core.</p>
+<p class="muted">Inventory ranks exclude turnpikes and selected construction projects. The layer does not specify the delay reporting period. It cannot describe current conditions.</p>
+<h2>Predicting road volume</h2><p id="vol"></p></div></div>
+<details><summary>Compare annual traffic models</summary><table><thead><tr><th>Model</th><th>Mean error · vehicles/day</th></tr></thead><tbody id="vtable"></tbody></table><p>Trained on 2021–23 to predict 2024. Tested on 2022–24 to predict 2025. Each row represents a site and roadway with four consecutive annual estimates. Counts and speed measure different things.</p></details></section>
+<section class="card"><h2>Rain and congestion</h2><p id="raintext"></p><div id="rainbars"></div><div class="axis"><span>Jan 2024</span><span>Jan 2025</span><span>Dec 2025</span></div><p id="rainread"></p><p class="muted">Monthly precipitation in millimeters near Miami International Airport. Select any bar. Seasonal changes can affect both measures. Monthly averages cannot tell us how a storm changed a commute.</p></section>

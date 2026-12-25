@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miami Mobility · Traffic planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#132e34;font:16px/1.45 system-ui}main{max-width:1160px;margin:auto;padding:22px 28px}header,.row,.tabs,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:19px;border-bottom:1px solid #cbd7d2}strong{font-weight:740}header strong{font-size:22px;letter-spacing:-1px}header strong:before{content:'↗';display:inline-block;padding:0 8px;border-radius:9px;background:#c3ef62;margin-right:9px}
+.small,label,small{font:600 11px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}h1{font-size:clamp(34px,4.1vw,60px);line-height:1.07;letter-spacing:-.055em;margin:26px 0 10px}h2{margin:0;font-size:23px;letter-spacing:-.7px}p{margin:6px 0 16px;color:#486166}button,select,input{font:inherit;color:inherit;cursor:pointer;border:1px solid #ccd7d2;border-radius:10px;background:white;padding:10px}button:hover{outline:2px solid #56b8a5}button:focus-visible{outline:3px solid #175ee2}.tabs{gap:3px;border-radius:12px;background:#e2e8e1;padding:4px}.tabs button{background:none;border:none;padding:7px 16px;font-size:14px;font-weight:650}.tabs [aria-pressed=true]{background:#13393e;color:white}
+.controls,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}label>*{display:block;width:100%;font:600 16px system-ui;margin-top:5px;letter-spacing:0}
+.grid{grid-template-columns:1.6fr 1fr}.card{background:white;border:1px solid #dce3dd;border-radius:21px;padding:24px;min-width:0}.night{background:#10373b;color:white;border:0;position:relative;overflow:hidden}.night p{color:#c8ddda}.lime{color:#cbf66f}.big{font-size:52px;letter-spacing:-3px;font-weight:700;line-height:1.28}.night hr{border:none;border-top:1px solid #396165;margin:18px 0}.metrics{display:flex;gap:35px}.metrics b{font-size:24px;display:block}
+#bars{display:flex;align-items:end;gap:4px;height:165px;border-bottom:1px solid #b5c9c4;margin-top:18px}#bars button{border:0;flex:1;min-width:0;padding:0;border-radius:5px 5px 0 0;position:relative}#bars button span{position:absolute;top:-25px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:bold}
+.axis{display:flex;justify-content:space-between;font:12px monospace;margin-top:8px}.legend{justify-content:start;font-size:12px;color:#476269;margin-top:17px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.week{display:grid;grid-template-columns:36px repeat(24,1fr);gap:4px;min-width:610px;align-items:center;font:12px monospace;margin-top:16px}.week button{height:28px;border:none;border-radius:5px;padding:0}.week button[aria-pressed=true]{outline:2px solid #152f33;outline-offset:1px}.scroll{overflow:auto;padding:3px}.muted,footer{font-size:13px;color:#496267}.card+.card{margin-top:18px}.grid .card{margin:0}a{color:#09685f}footer{margin:22px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-bottom:1px solid #e1e7e4;padding:9px 4px}summary{cursor:pointer;font-weight:bold}details p{font-size:14px;margin-top:12px}
+@media(max-width:760px){main{padding:15px}.controls{grid-template-columns:1fr 1fr;gap:10px}.grid{grid-template-columns:1fr}.card{padding:17px}.night{grid-row:1}#bars{gap:2px}.big{font-size:42px}.week{min-width:650px}}
+</style>
+<main>
+<header><strong>Miami Mobility</strong><div class="tabs"><button id="center" aria-pressed="true">City center</button><button id="metro" aria-pressed="false">Metro area</button></div></header>
+<h1>When should I leave?</h1>
+<p>Compare typical travel times across Miami. Based on 2025 averages, without live traffic or route data.</p>
+<section class="controls">
+<label>Day<select id="day"></select></label><label>Departure<select id="hour"></select></label>
+<label>Trip length · miles<input type="number" min="1" max="50" step="1" id="miles" value="10"></label>
+<label>Flexibility<select id="flex"><option value="1">± 1 hour</option><option value="2" selected>± 2 hours</option><option value="3">± 3 hours</option></select></label>
+</section>
+<div class="grid">
+<section class="card"><div class="row"><h2 id="daily"></h2><small>Minutes by hour</small></div>
+<p class="muted">Select a bar to change your departure.</p><div id="bars"></div><div class="axis"><span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>11 PM</span></div>
+<div class="legend"><span><i class="dot" style="background:#ec7450"></i>Selected</span><span><i class="dot" style="background:#087f74"></i>Quickest in window</span><span><i class="dot" style="background:#bcd5d2"></i>Other hours</span></div></section>
+<section class="card night" aria-live="polite" id="result"></section>
+</div>
+<section class="card"><div class="row"><h2>Where the week slows down</h2><small>Extra travel time vs free flow</small></div>
+<p id="peak"></p><div class="scroll"><div class="week" id="week"></div></div>
+<div class="legend" id="scale"></div><p class="muted" id="detail"></p></section>
+<section class="card"><div class="row"><h2>Monthly congestion outlook</h2><label>2026 scenario<select id="month"></select></label></div>
+<p id="forecast"></p><table><thead><tr><th>One-month forecast</th><th>2025 mean absolute error</th></tr></thead><tbody id="models"></tbody></table>
+<details><summary>How we tested the forecasts</summary><p>Each month of 2025, we used only earlier observations. Trees also used prior-month precipitation. Ridge regression used recent congestion and seasonal terms. Repeating the same month a year earlier had the lowest average error in both areas. The 2026 scenario simply repeats 2025. With only 12 test months per area, future accuracy is uncertain.</p></details></section>
+__MAP__<footer>Main traffic source · TomTom International BV · <a href="https://www.tomtom.com/traffic-index/miami-fl-traffic/" target="_blank" rel="noopener">TomTom Traffic Index · Miami, FL</a> · 2024–25. All hours are Miami local time. Trip minutes use distance divided by typical speed at departure, held constant for the trip. Suggestions compare travel duration within the same day and exclude waiting time. Area averages cannot locate individual road bottlenecks.<br>Roads · <a href="https://www.arcgis.com/home/item.html?id=96c6f10bac1b4dd59115d5a5627bbd95">FDOT</a> · <a href="https://www.arcgis.com/home/item.html?id=5fb6aab6edff4bab8879332746ab0e4d">SIS inventory</a> · Weather · <a href="https://open-meteo.com/">Open-Meteo</a> ERA5, monthly sums, CC BY 4.0.</footer>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const days='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' '), months='January February March April May June July August September October November December'.split(' ');
+const time=h=>(h%12||12)+(h<12?' AM':' PM'),hours=Array.from({length:24},(_,i)=>i);
+function options(id,arr,n){arr.forEach((a,i)=>$(id).add(new Option(a,i)));$(id).value=n}
+options('day',days,3);options('hour',hours.map(time),17);options('month',months,0);
+let area='center';
+const colors=['#e0efea','#acdaca','#5cb7a7','#f6c36c','#ed8356','#b44634'];
+const color=c=>colors[Math.min(5,Math.floor(c/16))];
+$('scale').innerHTML=colors.map((c,i)=>'<span><i class="dot" style="background:'+c+'"></i>'+i*16+(i===5?'+%':'–'+(i*16+15)+'%')+'</span>').join('');
+function pick(d,h,id){$('day').value=d;$('hour').value=h;draw();$(id).focus({preventScroll:true})}
+function draw(){
+const z=data[area],d=+$('day').value,h=+$('hour').value,f=+$('flex').value,m=+$('miles').value;
+if(!$('miles').checkValidity()||m<1){$('miles').reportValidity();return}
+const day=z.hours[d],minutes=i=>m*1.609344*60/day[i][1],len=i=>Math.round(minutes(i));
+let best=h;hours.forEach(i=>{if(Math.abs(i-h)<=f&&minutes(i)<minutes(best))best=i});
+const save=len(h)-len(best),speed=(day[h][1]/1.609344).toFixed(1);
+$('daily').textContent=days[d]+' · '+m+' mi';
+$('result').innerHTML='<small class="lime">'+days[d]+' at '+time(h)+'</small><div class="big">'+len(h)+' min</div><div class="metrics"><div><b>'+speed+' mph</b>Typical speed</div><div><b>+'+day[h][0]+'%</b>Congestion</div></div><hr><strong class="lime">'+(save?'Save about '+save+' min at '+time(best):'Already among the quickest options')+'</strong><p>'+(save?'Estimated drive · '+len(best)+' min. ':'No shorter drive to the nearest minute. ')+'Within '+f+' hour'+(f>1?'s':'')+' of departure.</p>';
+$('bars').replaceChildren();let max=Math.max(...hours.map(minutes));
+hours.forEach(i=>{let b=document.createElement('button');b.id='b'+i;b.title=time(i)+' · '+len(i)+' min';b.setAttribute('aria-label',b.title);b.style.height=90*minutes(i)/max+'%';b.style.background=i===h?'#ec7450':i===best?'#087f74':'#bcd5d2';if(i===h)b.innerHTML='<span>'+len(i)+'</span>';b.onclick=()=>pick(d,i,b.id);$('bars').append(b)});
+let peak=[-1];$('week').innerHTML='<span></span>'+hours.map(i=>'<span>'+(i%3?'':time(i).replace(' ','').toLowerCase())+'</span>').join('');
+z.hours.forEach((row,j)=>{let l=document.createElement('span');l.textContent=days[j].slice(0,3);$('week').append(l);row.forEach(([c,v],i)=>{
+if(c>peak[0])peak=[c,j,i];let b=document.createElement('button');b.id='w'+j+'_'+i;b.style.background=color(c);b.title=days[j]+' '+time(i)+' · +'+c+'% travel time · '+(v/1.609344).toFixed(1)+' mph';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',i===h&&j===d);b.onclick=()=>pick(j,i,b.id);b.onmouseenter=b.onfocus=()=>$('detail').textContent=b.title;$('week').append(b)})});
+$('peak').textContent=days[peak[1]]+' at '+time(peak[2])+' is the busiest typical hour. Trips took '+peak[0]+'% longer than in free flow.';
+$('detail').textContent=$('w'+d+'_'+h).title+' · Select any cell to plan this trip.';
+let k=+$('month').value;$('forecast').textContent=months[k]+' 2026 estimate · '+z.monthly[12+k]+'% extra travel time if last year’s pattern repeats.';
+$('models').innerHTML=['Same month last year','Previous month','Ridge regression','Random forest + prior rain','XGBoost + prior rain'].map((s,i)=>'<tr><td>'+s+'</td><td>'+z.errors[i].toFixed(2)+' percentage points</td></tr>').join('');
+}
+for(let id of ['day','hour','miles','flex','month'])$(id).onchange=draw;
+for(let id of ['center','metro'])$(id).onclick=()=>{area=id;for(let j of ['center','metro'])$(j).setAttribute('aria-pressed',area===j);draw();weather()};
+$('miles').required=true;draw();
+__JS__</script></html>
+
